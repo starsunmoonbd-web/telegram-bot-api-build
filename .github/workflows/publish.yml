@@ -1,0 +1,32 @@
+name: Publish Existing Binary
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download previous build artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: telegram-bot-api-linux-amd64
+          path: ./artifacts
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 46926695537
+
+      - name: Publish public release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: bot-api-binary
+          name: Telegram Bot API Binary
+          files: ./artifacts/telegram-bot-api-linux-amd64.tar.gz
+          overwrite_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
